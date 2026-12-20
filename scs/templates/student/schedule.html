@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}我的课表 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的课表</h1>
+    <p>按星期和节次展示本人已选课程。</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('student.courses') }}">返回课程列表</a>
+    <a class="btn ghost" href="{{ url_for('student.grades') }}">查看成绩</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>已选课程</h2>
+    <span class="muted small">共 {{ rows|length }} 门</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>星期</th>
+          <th>节次</th>
+          <th>课程</th>
+          <th>教师</th>
+          <th>教室</th>
+          <th>学分</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.weekday_label }}</td>
+          <td>第 {{ r.start_period }}-{{ r.end_period }} 节</td>
+          <td><b>{{ r.course_name }}</b><span class="sub mono">{{ r.course_id }}</span></td>
+          <td>{{ r.teacher_name }}</td>
+          <td>{{ r.classroom or '—' }}</td>
+          <td>{{ '%g'|format(r.credit) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">你还没有选课，<a href="{{ url_for('student.courses') }}">去选课</a>。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

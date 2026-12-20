@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+instance/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.venv/
+venv/
+vendor/
+.idea/
+.test-data/
+.tmp/

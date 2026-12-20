@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}编辑课程 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>编辑课程</h1>
+    <p>{{ course.course_id }} · {{ course.course_name }}（当前已选 {{ course.current_count }} 人）</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('admin.courses') }}">返回课程管理</a>
+  </div>
+</div>
+
+<div class="card" style="max-width: 880px;">
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label>课程号</label>
+        <input value="{{ course.course_id }}" disabled>
+      </div>
+      <div class="field">
+        <label for="course_name">课程名称</label>
+        <input id="course_name" name="course_name" value="{{ course.course_name }}" required>
+      </div>
+      <div class="field">
+        <label for="credit">学分</label>
+        <input id="credit" name="credit" type="number" min="0.5" step="0.5" value="{{ '%g'|format(course.credit) }}" required>
+      </div>
+      <div class="field">
+        <label for="teacher_id">授课教师</label>
+        <select id="teacher_id" name="teacher_id" required>
+          {% for t in teachers %}
+          <option value="{{ t.teacher_id }}" {% if t.teacher_id == course.teacher_id %}selected{% endif %}>{{ t.name }}（{{ t.teacher_id }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="weekday">星期</label>
+        <select id="weekday" name="weekday" required>
+          {% for value, label in weekdays.items() %}
+          <option value="{{ value }}" {% if value == course.weekday %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="start_period">开始节次</label>
+        <input id="start_period" name="start_period" type="number" min="1" max="12" value="{{ course.start_period }}" required>
+      </div>
+      <div class="field">
+        <label for="end_period">结束节次</label>
+        <input id="end_period" name="end_period" type="number" min="1" max="12" value="{{ course.end_period }}" required>
+      </div>
+      <div class="field">
+        <label for="classroom">教室</label>
+        <input id="classroom" name="classroom" value="{{ course.classroom }}">
+      </div>
+      <div class="field">
+        <label for="max_capacity">最大人数</label>
+        <input id="max_capacity" name="max_capacity" type="number" min="{{ course.current_count if course.current_count > 0 else 1 }}" value="{{ course.max_capacity }}" required>
+        <span class="hint">不能小于当前已选人数 {{ course.current_count }}</span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn primary">保存修改</button>
+      <a class="btn ghost" href="{{ url_for('admin.courses') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

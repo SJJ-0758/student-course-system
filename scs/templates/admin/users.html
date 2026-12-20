@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}账号管理 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>账号管理</h1>
+    <p>新增、编辑、删除学生与教师账号，可重置密码为 123456。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>学生账号</h2>
+    <span class="muted small">共 {{ students|length }} 个</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>学号</th>
+          <th>姓名</th>
+          <th>班级</th>
+          <th>学分上限</th>
+          <th>已选课程</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="mono">{{ s.student_id }}</td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.class_name or '—' }}</td>
+          <td>{{ '%g'|format(s.max_credits) }}</td>
+          <td>{{ s.enrolled_count }}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small ghost" href="{{ url_for('admin.edit_user', role='student', user_id=s.student_id) }}">编辑</a>
+              <form method="post" action="{{ url_for('admin.reset_password', role='student', user_id=s.student_id) }}" class="inline-form" onsubmit="return confirm('确定将 {{ s.student_id }} 的密码重置为 123456 吗？');">
+                <button type="submit" class="btn small ghost">重置密码</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.delete_user', role='student', user_id=s.student_id) }}" class="inline-form" onsubmit="return confirm('确定删除学生账号 {{ s.student_id }} 吗？');">
+                <button type="submit" class="btn small danger" {% if s.enrolled_count > 0 %}disabled title="该学生仍有选课记录，需先退课"{% endif %}>删除</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">暂无学生账号。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-panel">
+    <h3>新增学生账号</h3>
+    <form method="post" action="{{ url_for('admin.add_student') }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="s_id">学号</label>
+          <input id="s_id" name="student_id" required placeholder="例如 2024102058">
+        </div>
+        <div class="field">
+          <label for="s_name">姓名</label>
+          <input id="s_name" name="name" required>
+        </div>
+        <div class="field">
+          <label for="s_class">班级</label>
+          <input id="s_class" name="class_name" placeholder="例如 软件工程1班">
+        </div>
+        <div class="field">
+          <label for="s_credits">学分上限</label>
+          <input id="s_credits" name="max_credits" type="number" min="1" step="0.5" value="25" required>
+        </div>
+        <div class="field">
+          <label for="s_password">初始密码（至少 6 位）</label>
+          <input id="s_password" name="password" type="password" minlength="6" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn primary">新增学生</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>教师账号</h2>
+    <span class="muted small">共 {{ teachers|length }} 个</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>工号</th>
+          <th>姓名</th>
+          <th>院系</th>
+          <th>负责课程</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <td class="mono">{{ t.teacher_id }}</td>
+          <td>{{ t.name }}</td>
+          <td>{{ t.department or '—' }}</td>
+          <td>{{ t.course_count }}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small ghost" href="{{ url_for('admin.edit_user', role='teacher', user_id=t.teacher_id) }}">编辑</a>
+              <form method="post" action="{{ url_for('admin.reset_password', role='teacher', user_id=t.teacher_id) }}" class="inline-form" onsubmit="return confirm('确定将 {{ t.teacher_id }} 的密码重置为 123456 吗？');">
+                <button type="submit" class="btn small ghost">重置密码</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.delete_user', role='teacher', user_id=t.teacher_id) }}" class="inline-form" onsubmit="return confirm('确定删除教师账号 {{ t.teacher_id }} 吗？');">
+                <button type="submit" class="btn small danger" {% if t.course_count > 0 %}disabled title="该教师仍负责课程，需先调整课程"{% endif %}>删除</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">暂无教师账号。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-panel">
+    <h3>新增教师账号</h3>
+    <form method="post" action="{{ url_for('admin.add_teacher') }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="t_id">工号</label>
+          <input id="t_id" name="teacher_id" required placeholder="例如 T1003">
+        </div>
+        <div class="field">
+          <label for="t_name">姓名</label>
+          <input id="t_name" name="name" required>
+        </div>
+        <div class="field">
+          <label for="t_dept">院系</label>
+          <input id="t_dept" name="department">
+        </div>
+        <div class="field">
+          <label for="t_password">初始密码（至少 6 位）</label>
+          <input id="t_password" name="password" type="password" minlength="6" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn primary">新增教师</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="card error-card">
+  <div class="code">{{ code }}</div>
+  <h1>{{ '访问被拒绝' if code == 403 else '页面不存在' if code == 404 else '出错了' }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn primary" href="{{ url_for('auth.index') }}">返回首页</a></p>
+</div>
+{% endblock %}

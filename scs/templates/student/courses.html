@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}课程列表 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>可选课程</h1>
+    <p>{{ student.name }} · {{ student.class_name }} · 学号 {{ student.student_id }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('student.schedule') }}">查看我的课表</a>
+  </div>
+</div>
+
+<div class="notice {% if not window_open %}warn{% endif %}">
+  <strong>选课时间窗：</strong>{{ window.text() }}
+  <span class="tag {{ 'ok' if window_open else 'off' }}">{{ '选课开放中' if window_open else '当前未开放' }}</span>
+  {% if not window_open %}
+    <div class="small">仅管理员设置的开放时段内可以选课和退课。</div>
+  {% endif %}
+</div>
+
+<div class="summary-chips">
+  <span class="chip">已选 <b>{{ selected_count }}</b> 门</span>
+  <span class="chip">已选学分 <b>{{ total_credits|round(1) }}</b> / 上限 {{ max_credits|round(1) }}</span>
+  <span class="chip">可选课程 <b>{{ courses|length }}</b> 门</span>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>课程列表</h2>
+    <span class="muted small">系统校验：开放时段 → 容量 → 时间冲突 → 学分上限</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>课程</th>
+          <th>学分</th>
+          <th>教师</th>
+          <th>上课时间</th>
+          <th>教室</th>
+          <th>已选 / 容量</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td>
+            <b>{{ c.course_name }}</b>
+            <span class="sub mono">{{ c.course_id }}</span>
+          </td>
+          <td>{{ '%g'|format(c.credit) }}</td>
+          <td>{{ c.teacher_name }}</td>
+          <td class="nowrap">{{ c.time_label }}</td>
+          <td>{{ c.classroom or '—' }}</td>
+          <td class="nowrap">{{ c.current_count }} / {{ c.max_capacity }} <span class="sub">剩余 {{ c.remaining }}</span></td>
+          <td>
+            <span class="tag {% if c.status == 'selected' %}selected{% elif c.status == 'available' %}ok{% elif c.status == 'full' %}full{% elif c.status in ('conflict', 'credit') %}warn{% else %}off{% endif %}">{{ c.status_label }}</span>
+            {% if c.status_reason %}<span class="sub">{{ c.status_reason }}</span>{% endif %}
+          </td>
+          <td>
+            <div class="actions">
+              {% if c.selected %}
+                <form method="post" action="{{ url_for('student.drop') }}" class="inline-form">
+                  <input type="hidden" name="course_id" value="{{ c.course_id }}">
+                  <button type="submit" class="btn danger small" {% if not window_open %}disabled{% endif %}>退课</button>
+                </form>
+              {% elif c.status == 'available' %}
+                <form method="post" action="{{ url_for('student.enroll') }}" class="inline-form">
+                  <input type="hidden" name="course_id" value="{{ c.course_id }}">
+                  <button type="submit" class="btn success small">选课</button>
+                </form>
+              {% elif c.status == 'window_closed' %}
+                <button type="button" class="btn small" disabled>未开放</button>
+              {% elif c.status == 'full' %}
+                <button type="button" class="btn small" disabled>已满</button>
+              {% elif c.status == 'conflict' %}
+                <button type="button" class="btn small" disabled>时间冲突</button>
+              {% elif c.status == 'credit' %}
+                <button type="button" class="btn small" disabled>学分超限</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">暂无可选课程，请联系管理员维护课程信息。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

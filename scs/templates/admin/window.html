@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}选课时间 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>选课时间管控</h1>
+    <p>管理员设置的开始、结束时间直接决定学生能否选课和退课。</p>
+  </div>
+</div>
+
+<div class="notice {% if not window_open %}warn{% endif %}">
+  <strong>当前时间窗：</strong>{{ window.text() }}
+  <span class="tag {{ 'ok' if window_open else 'off' }}">{{ '开放中' if window_open else '未开放' }}</span>
+  {% if not window.is_set %}<div class="small">尚未设置选课时间窗，学生端无法选课与退课。</div>{% endif %}
+</div>
+
+<div class="card" style="max-width: 760px;">
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label for="start">选课开始时间</label>
+        <input id="start" name="start" type="datetime-local" value="{{ start_value }}" required>
+      </div>
+      <div class="field">
+        <label for="end">选课结束时间</label>
+        <input id="end" name="end" type="datetime-local" value="{{ end_value }}" required>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn primary">保存时间窗</button>
+    </div>
+  </form>
+  <div class="notice" style="margin-top: 16px; margin-bottom: 0;">
+    说明：开始时间早于当前时间、结束时间晚于当前时间时，学生端显示“选课开放中”；否则后端会拒绝所有选课、退课请求。
+  </div>
+</div>
+{% endblock %}

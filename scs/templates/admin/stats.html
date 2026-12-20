@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}统计导出 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>选课数据统计</h1>
+    <p>查看每门课程的选课人数、已满课程，并导出选课名单为 Excel。</p>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="label">课程总数</div>
+    <div class="value">{{ stats.total_courses }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">选课记录</div>
+    <div class="value">{{ stats.total_enrollments }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">已满课程</div>
+    <div class="value">{{ stats.full_count }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">学生账号</div>
+    <div class="value">{{ stats.total_students }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>各课程选课情况</h2>
+    <span class="muted small">点击“导出”下载该课程的选课名单（.xlsx）</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>课程号</th>
+          <th>课程名称</th>
+          <th>教师</th>
+          <th>上课时间</th>
+          <th>已选 / 容量</th>
+          <th>剩余名额</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in stats.courses %}
+        <tr>
+          <td class="mono">{{ c.course_id }}</td>
+          <td><b>{{ c.course_name }}</b></td>
+          <td>{{ c.teacher_name }}</td>
+          <td class="nowrap">{{ c.weekday_label }} 第{{ c.start_period }}-{{ c.end_period }}节</td>
+          <td>{{ c.current_count }} / {{ c.max_capacity }}</td>
+          <td>{{ c.remaining }}</td>
+          <td>
+            {% if c.is_full %}
+              <span class="tag full">已满</span>
+            {% else %}
+              <span class="tag ok">可选</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn primary small" href="{{ url_for('admin.export', course_id=c.course_id) }}">导出名单</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">暂无课程数据。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

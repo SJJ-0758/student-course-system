@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}我的成绩 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的成绩</h1>
+    <p>学生只能查看本人各门课程的成绩，不能修改。</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('student.courses') }}">返回课程列表</a>
+    <a class="btn ghost" href="{{ url_for('student.schedule') }}">查看课表</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>课程号</th>
+          <th>课程名称</th>
+          <th>教师</th>
+          <th>学分</th>
+          <th>成绩</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td class="mono">{{ r.course_id }}</td>
+          <td><b>{{ r.course_name }}</b></td>
+          <td>{{ r.teacher_name }}</td>
+          <td>{{ '%g'|format(r.credit) }}</td>
+          <td>
+            {% if r.score is not none %}
+              <span class="tag {{ 'ok' if r.score >= 60 else 'danger' }}">{{ '%g'|format(r.score) }}</span>
+            {% else %}
+              <span class="tag off">未录入</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">暂无成绩记录。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

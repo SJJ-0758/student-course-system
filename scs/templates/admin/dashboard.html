@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}工作台 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>工作台</h1>
+    <p>管理员 {{ g.user.name }}，这里汇总了系统当前的基本情况。</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{{ url_for('admin.window') }}">设置选课时间</a>
+    <a class="btn ghost" href="{{ url_for('admin.courses') }}">管理课程</a>
+  </div>
+</div>
+
+<div class="notice {% if not window_open %}warn{% endif %}">
+  <strong>选课时间窗：</strong>{{ window.text() }}
+  <span class="tag {{ 'ok' if window_open else 'off' }}">{{ '开放中' if window_open else '未开放' }}</span>
+  {% if not window_open %}<div class="small">未开放时，学生端所有选课、退课操作均被后端拦截。</div>{% endif %}
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="label">学生账号</div>
+    <div class="value">{{ stats.total_students }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">教师账号</div>
+    <div class="value">{{ stats.total_teachers }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">课程总数</div>
+    <div class="value">{{ stats.total_courses }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">选课记录</div>
+    <div class="value">{{ stats.total_enrollments }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">已满课程</div>
+    <div class="value">{{ stats.full_count }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>快捷入口</h2>
+  </div>
+  <div class="quick-links">
+    <a class="quick-link" href="{{ url_for('admin.users') }}">
+      <b>账号管理</b>
+      <span>维护学生、教师账号，重置密码</span>
+    </a>
+    <a class="quick-link" href="{{ url_for('admin.courses') }}">
+      <b>课程管理</b>
+      <span>维护课程、教师、时间与容量</span>
+    </a>
+    <a class="quick-link" href="{{ url_for('admin.stats') }}">
+      <b>统计与导出</b>
+      <span>查看选课人数、已满课程并导出 Excel</span>
+    </a>
+    <a class="quick-link" href="{{ url_for('admin.logs') }}">
+      <b>操作日志</b>
+      <span>查看选课、退课、课程与账号变动记录</span>
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>最近操作日志</h2>
+    <a class="btn ghost small" href="{{ url_for('admin.logs') }}">查看全部</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th>
+          <th>操作人</th>
+          <th>操作</th>
+          <th>详情</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="nowrap">{{ log.created_at }}</td>
+          <td>{{ role_label(log.actor_type) }} · {{ log.actor_id }}</td>
+          <td>{{ log.action }}</td>
+          <td>{{ log.detail }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">暂无日志。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

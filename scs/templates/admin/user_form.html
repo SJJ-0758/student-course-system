@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}编辑账号 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>编辑{{ '学生' if role == 'student' else '教师' }}账号</h1>
+    <p>只修改基础信息，密码请使用“重置密码”功能。</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('admin.users') }}">返回账号管理</a>
+  </div>
+</div>
+
+<div class="card" style="max-width: 620px;">
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label>账号</label>
+        <input value="{{ user.student_id if role == 'student' else user.teacher_id }}" disabled>
+      </div>
+      <div class="field">
+        <label for="name">姓名</label>
+        <input id="name" name="name" value="{{ user.name }}" required>
+      </div>
+      {% if role == 'student' %}
+      <div class="field">
+        <label for="class_name">班级</label>
+        <input id="class_name" name="class_name" value="{{ user.class_name }}">
+      </div>
+      <div class="field">
+        <label for="max_credits">学分上限</label>
+        <input id="max_credits" name="max_credits" type="number" min="1" step="0.5" value="{{ user.max_credits }}" required>
+      </div>
+      {% else %}
+      <div class="field">
+        <label for="department">院系</label>
+        <input id="department" name="department" value="{{ user.department }}">
+      </div>
+      {% endif %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn primary">保存修改</button>
+      <a class="btn ghost" href="{{ url_for('admin.users') }}">取消</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

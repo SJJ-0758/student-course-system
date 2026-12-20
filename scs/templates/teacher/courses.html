@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}我的课程 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的课程</h1>
+    <p>{{ g.user.name }}（工号 {{ g.user.id }}）负责的课程。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>课程号</th>
+          <th>课程名称</th>
+          <th>学分</th>
+          <th>上课时间</th>
+          <th>教室</th>
+          <th>已选 / 容量</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in rows %}
+        <tr>
+          <td class="mono">{{ c.course_id }}</td>
+          <td><b>{{ c.course_name }}</b></td>
+          <td>{{ '%g'|format(c.credit) }}</td>
+          <td class="nowrap">{{ c.time_label }}</td>
+          <td>{{ c.classroom or '—' }}</td>
+          <td>{{ c.current_count }} / {{ c.max_capacity }}</td>
+          <td>
+            {% if c.active %}
+              <span class="tag ok">正常</span>
+            {% else %}
+              <span class="tag off">停用</span>
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn primary small" href="{{ url_for('teacher.course_students', course_id=c.course_id) }}">查看选课名单</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">暂时没有分配给你的课程。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

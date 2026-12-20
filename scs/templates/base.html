@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}学生选课系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('auth.index') }}">学生选课系统 <span>SCS</span></a>
+    {% if g.user %}
+    <nav class="main-nav">
+      {% if g.user.role == 'student' %}
+        <a href="{{ url_for('student.courses') }}">课程列表</a>
+        <a href="{{ url_for('student.schedule') }}">我的课表</a>
+        <a href="{{ url_for('student.grades') }}">我的成绩</a>
+      {% elif g.user.role == 'teacher' %}
+        <a href="{{ url_for('teacher.courses') }}">我的课程</a>
+      {% elif g.user.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}">工作台</a>
+        <a href="{{ url_for('admin.users') }}">账号管理</a>
+        <a href="{{ url_for('admin.courses') }}">课程管理</a>
+        <a href="{{ url_for('admin.window') }}">选课时间</a>
+        <a href="{{ url_for('admin.stats') }}">统计导出</a>
+        <a href="{{ url_for('admin.logs') }}">操作日志</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <span class="who">{{ g.user.name }} · {{ role_labels[g.user.role] }}</span>
+      <a href="{{ url_for('auth.change_password_page') }}">修改密码</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+        <button type="submit" class="link-button">退出</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  软件工程实验 · 学生选课系统（Flask + SQLite）
+</footer>
+</body>
+</html>

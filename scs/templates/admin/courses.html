@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}课程管理 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>课程管理</h1>
+    <p>维护课程名称、学分、授课教师、上课时间、教室和最大选课人数。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>课程列表</h2>
+    <span class="muted small">共 {{ courses|length }} 门</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>课程号</th>
+          <th>课程名称</th>
+          <th>学分</th>
+          <th>授课教师</th>
+          <th>上课时间</th>
+          <th>教室</th>
+          <th>已选 / 容量</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td class="mono">{{ c.course_id }}</td>
+          <td><b>{{ c.course_name }}</b></td>
+          <td>{{ '%g'|format(c.credit) }}</td>
+          <td>{{ c.teacher_name }}</td>
+          <td class="nowrap">{{ weekdays[c.weekday] }} 第{{ c.start_period }}-{{ c.end_period }}节</td>
+          <td>{{ c.classroom or '—' }}</td>
+          <td class="nowrap">{{ c.current_count }} / {{ c.max_capacity }}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small ghost" href="{{ url_for('admin.edit_course', course_id=c.course_id) }}">编辑</a>
+              <form method="post" action="{{ url_for('admin.delete_course', course_id=c.course_id) }}" class="inline-form" onsubmit="return confirm('确定删除课程 {{ c.course_id }} 吗？');">
+                <button type="submit" class="btn small danger" {% if c.current_count > 0 %}disabled title="已有学生选课，不能直接删除"{% endif %}>删除</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">暂无课程，请在下方新增。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">
+    <h2>新增课程</h2>
+  </div>
+  <form method="post" action="{{ url_for('admin.add_course') }}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_id">课程号</label>
+        <input id="course_id" name="course_id" required placeholder="例如 C010">
+      </div>
+      <div class="field">
+        <label for="course_name">课程名称</label>
+        <input id="course_name" name="course_name" required>
+      </div>
+      <div class="field">
+        <label for="credit">学分</label>
+        <input id="credit" name="credit" type="number" min="0.5" step="0.5" value="3" required>
+      </div>
+      <div class="field">
+        <label for="teacher_id">授课教师</label>
+        <select id="teacher_id" name="teacher_id" required>
+          {% for t in teachers %}
+          <option value="{{ t.teacher_id }}">{{ t.name }}（{{ t.teacher_id }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="weekday">星期</label>
+        <select id="weekday" name="weekday" required>
+          {% for value, label in weekdays.items() %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="start_period">开始节次</label>
+        <input id="start_period" name="start_period" type="number" min="1" max="12" value="1" required>
+      </div>
+      <div class="field">
+        <label for="end_period">结束节次</label>
+        <input id="end_period" name="end_period" type="number" min="1" max="12" value="2" required>
+      </div>
+      <div class="field">
+        <label for="classroom">教室</label>
+        <input id="classroom" name="classroom" placeholder="例如 教101">
+      </div>
+      <div class="field">
+        <label for="max_capacity">最大人数</label>
+        <input id="max_capacity" name="max_capacity" type="number" min="1" value="40" required>
+      </div>
+      <div class="field">
+        <button type="submit" class="btn primary">新增课程</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}登录 · 学生选课系统{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>登录</h1>
+    <p class="muted">请选择身份，输入账号和密码进入系统。</p>
+    <form method="post" action="">
+      <div class="field">
+        <label for="role">身份</label>
+        <select name="role" id="role">
+          <option value="student" {% if role == 'student' %}selected{% endif %}>学生</option>
+          <option value="teacher" {% if role == 'teacher' %}selected{% endif %}>教师</option>
+          <option value="admin" {% if role == 'admin' %}selected{% endif %}>管理员</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="user_id">账号（学号 / 工号 / 管理员账号）</label>
+        <input id="user_id" name="user_id" value="{{ user_id }}" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn primary block">登录</button>
+    </form>
+    <div class="demo-box">
+      <b>演示账号</b><br>
+      管理员：admin / admin123<br>
+      教师：T1001 / teach123<br>
+      学生：2024102058 / stu123
+    </div>
+  </div>
+</div>
+{% endblock %}
